@@ -1,13 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "Cookies Eater",
+  "name": "CookieEater",
   "version": "1.0.0",
-  "description": "Summarize cookies and terms using Gemini",
+  "description": "Detect and analyze cookie/ToS popups using AI Agents",
   "permissions": [
     "scripting",
     "storage",
-    "activeTab"
+    "activeTab",
+    "tabs"
   ],
+
   "host_permissions": [
     "http://*/*",
     "https://*/*"
@@ -16,11 +18,15 @@
     "service_worker": "background.js",
     "type": "module"
   },
+  "content_scripts": [{
+    "matches": ["http://*/*", "https://*/*"],
+    "js": ["content.js"],
+    "run_at": "document_idle"
+  }],
   "action": {
     "default_popup": "index.html"
   },
-  "icons" : {
-    "32" : "icon32.png"
-  
+  "icons": {
+    "32": "icon32.png"
   }
 }
