@@ -134,7 +134,7 @@ GEMINI_API_KEY=your_gemini_api_key_here
 extension-final/
 ├── backend/
 │   ├── main.py              # FastAPI app & /analyze endpoint
-│   ├── translator.py        # Translation logic using Gemini
+│   ├── translator.py        # Translation logic using Sonnet 4.0
 │   ├── requirements.txt      # Python dependencies
 │   └── .env.example          # Template for environment variables
 └── frontend/
