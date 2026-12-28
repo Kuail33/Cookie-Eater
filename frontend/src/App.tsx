@@ -17,6 +17,7 @@ export default function App() {
   const [translating, setTranslating] = useState<boolean>(false);
   const [language, setLanguage] = useState<string>("english");
   const [currentLang, setCurrentLang] = useState<string>("english"); // language of displayed summary
+  const [detected, setDetected] = useState<boolean>(false);
 
   const trimmed = summary.trim();
   const hasSummary = trimmed.length > 0;
@@ -32,6 +33,7 @@ export default function App() {
   if (summarizeDisabled) return;
 
   setSummarizePulse(true);
+  setDetected(false);
   window.setTimeout(function () {
     setSummarizePulse(false);
   }, 600);
@@ -92,6 +94,15 @@ export default function App() {
   return () => chrome.storage.onChanged.removeListener(listener);
 }, []);
 
+  useEffect(() => {
+    chrome.storage.local.get(["detectedTOS"], (result) => {
+      const tos = result.detectedTOS as string | undefined;
+      if (tos && tos.length > 20) {
+        setDetected(true);
+      }
+    });
+  }, []);
+
   return (
     <div className="w-[500px] min-h-[350px] max-h-[600px] flex flex-col items-center text-black overflow-hidden">
       <div className="w-full h-[80px] flex justify-center items-center gap-3 bg-[#898788]">
@@ -102,7 +113,7 @@ export default function App() {
           className={`base-button ${summarizeDisabled ? "disabled" : ""} ${summarizePulse ? "pressed" : ""}`}
 
         >
-          {summarizePulse ? "Summarizing..." : "Summarize"}
+          {summarizePulse ? "Analyzing..." : detected ? "ToS detected. Analyze?" : "Analyze"}
         </button>
 
         <section className="translate-group">
@@ -125,7 +136,7 @@ export default function App() {
             onClick={handleTranslate}
             disabled={!canTranslate}
             className={`translate-button ${!canTranslate ? "disabled" : ""}`}
-            title={!isJsonAudit ? "Summarize first (needs a JSON audit result)." : ""}
+            title={!isJsonAudit ? "Analyze first (needs a JSON audit result)." : ""}
           >
             {translating ? "Translating..." : "Translate"}
           </button>

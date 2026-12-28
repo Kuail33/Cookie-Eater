@@ -3,7 +3,7 @@
 
 // Condition 1: Keywords in text content (+3 each, Max +12)
 function scoreKeywords(el: Element): number {
-  const text = (el.innerText || '').toLowerCase();
+  const text = ((el as HTMLElement).innerText || '').toLowerCase();
   const keywords = ['cookie', 'consent', 'privacy', 'accept all', 'agree', 'terms'];
   let score = 0;
   for (const kw of keywords) {

@@ -305,7 +305,7 @@ class ClaudeService(AIService):
 
     def translate_audit(self, audit: Dict[str, Any], language: str) -> Dict[str, Any]:
         if language not in SUPPORTED_LANGUAGES:
-            raise ValueError(f"Language must be one of: {', '.join(SUPPORTED_LANGUAGES.keys())}")
+            raise ValueError(f"Language not in supported languages: {', '.join(SUPPORTED_LANGUAGES.keys())}")
 
         lang_label = SUPPORTED_LANGUAGES[language]
         
@@ -337,6 +337,7 @@ class ClaudeService(AIService):
 
         raw = response.content[0].text.strip()
         
+        # clean up markdowns to preserve JSON text
         if raw.startswith("```"):
             raw = raw.split("```")[1]
             if raw.startswith("json"):
@@ -350,6 +351,7 @@ class ClaudeService(AIService):
             if key not in data:
                 raise ValueError(f"Missing key in translation: {key}")
 
+        # return missing flas as empty list
         if not isinstance(data["flags"], list):
             data["flags"] = []
 
