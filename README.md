@@ -42,6 +42,7 @@ A Chrome extension that audits legal documents and terms of service using Anthro
 - User risk preference settings
 - Export/shareable summaries
 - Accessibility improvements
+- More language support
 
 ## Installation
 
