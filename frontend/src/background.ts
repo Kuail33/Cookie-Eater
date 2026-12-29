@@ -59,7 +59,7 @@ async function handleSummarizeRequest(): Promise<void> {
 
     if (isBlockedChromeUrl(url)) {
       await chrome.storage.local.set({
-        summary: "Open a normal website tab (not a chrome:// page), then click Summarize.",
+        summary: "Open a normal website tab (not a chrome:// page), then click Analyze.",
       });
       return;
     }
@@ -73,7 +73,7 @@ async function handleSummarizeRequest(): Promise<void> {
 
     const cleanUrl = canonicalizeUrl(url);
 
-    // Fast-path cache if the page URL itself is a policy
+    // Cache check — reuse if we already audited this URL
     if (isLikelyPolicyUrl(cleanUrl)) {
       const stored = await chrome.storage.local.get([auditKey(cleanUrl)]);
       const cachedAudit = stored[auditKey(cleanUrl)];
@@ -89,24 +89,57 @@ async function handleSummarizeRequest(): Promise<void> {
       }
     }
 
-    await chrome.storage.local.set({ summary: "Scanning page for policy link..." });
+    // Check if content.ts already auto-detected TOS text
+    const stored = await chrome.storage.local.get(["detectedTOS", "detectedURL"]);
+    const detectedTOS = stored.detectedTOS as string | undefined;
+    const detectedURL = stored.detectedURL as string | undefined;
 
-    // Inject content script to find policy link
+
+
+
+
+    if (detectedTOS && detectedTOS.length > 20) {
+      // Send the already-detected text straight to backend
+      await chrome.storage.local.set({ summary: "Asking AI (this can take ~5–15s)..." });
+      await chrome.action.setBadgeText({ text: "" }); // clear badge
+
+      const result = await sendTextToBackend(detectedTOS);
+
+      if (!result.trim().startsWith("{")) {
+        await chrome.storage.local.set({ summary: result });
+        return;
+      }
+
+      const parsed = JSON.parse(result);
+      const cacheUrl = detectedURL || cleanUrl;
+
+      await chrome.storage.local.set({
+        summary: result,
+        [auditKey(cacheUrl)]: parsed,
+        lastPolicyUrl: cacheUrl,
+        lastAudit: parsed,
+        translatedLanguage: "english",
+        detectedTOS: "",  // clear so it doesn't re-trigger
+      });
+      return;
+    }
+
+    // Fallback: nothing auto-detected — inject content script for manual scan
+    await chrome.storage.local.set({ summary: "Scanning page for policy link..." });
     await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       files: ["content.js"],
     });
   } catch (err) {
     console.error("handleSummarizeRequest failed:", err);
-    await chrome.storage.local.set({ summary: "Error: Could not start summarization." });
+    await chrome.storage.local.set({ summary: "Error: Could not start analysis." });
   } finally {
-    // keep isRunning true only if we're awaiting POLICY_FOUND flow
     isRunning = false;
   }
 }
 
-// ---------- policy found flow ----------
-async function handlePolicyFound(policyLink: string | null): Promise<void> {
+// ---------- Manuel Tos Detected flow ----------
+async function handleManTosDetected(policyLink: string | null): Promise<void> {
   // Case 1: no policy link found
   if (!policyLink) {
     await chrome.storage.local.set({
@@ -154,7 +187,7 @@ async function handlePolicyFound(policyLink: string | null): Promise<void> {
     });
 
   } catch (err) {
-    console.error("handlePolicyFound failed:", err);
+    console.error("handleManTosDetected failed:", err);
     await chrome.storage.local.set({
       summary: `Error: ${err instanceof Error ? err.message : String(err)}`,
     });
@@ -313,12 +346,29 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     try {
       if (message?.type === "SUMMARIZE_NOW") {
         await handleSummarizeRequest();
-      } else if (message?.type === "POLICY_FOUND") {
-        await handlePolicyFound(message.policyLink ?? null);
+
+      // background.ts recived TOS_DETECTED message  
+      }  else if (message?.type === "TOS_DETECTED") {
+        const text = message.text || "";
+        if (text.length < 20) return; // too short to be meaningful
+
+        // Store detected text for when the user opens the popup
+        await chrome.storage.local.set({
+          detectedTOS: text,
+          detectedURL: message.url || "",
+        });
+
+        // Light up badge so user knows something was found
+        await chrome.action.setBadgeText({ text: "!" });
+        await chrome.action.setBadgeBackgroundColor({ color: "#e53e3e" });
+      
+      } else if (message?.type === "MANUAL_TOS_DETECTED") {
+        await handleManTosDetected(message.policyLink ?? null);
+
       } else if (message?.type === "TRANSLATE") {
         await handleTranslate(message.language);
-      }
-      sendResponse({ ok: true });
+      } sendResponse({ ok: true });
+    
     } catch (err) {
       console.error("Background error:", err);
       sendResponse({ ok: false, error: String(err) });

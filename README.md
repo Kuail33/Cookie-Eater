@@ -2,28 +2,28 @@
 
 -- Made by Diplomats --
 
-A Chrome extension that audits legal documents and terms of service using Google's Gemini AI. Get instant safety scores, red flags, and actionable advice in your preferred language.
+A Chrome extension that audits legal documents and terms of service using Anthropic's Claude AI. Get instant safety scores, red flags, and actionable advice in your preferred language.
 
 ## Features
 
 - 🔍 **Instant Policy Analysis** – Paste or upload policy text for real-time audit
 - 🚩 **Safety Scoring** – 0-100 score with AI-identified red flags and green flags
-- 🌐 **Multi-Language Support** – Audit results translated to Japanese, Chinese, Korean, Spanish, and more
-- ⚡ **Fast Feedback** – Powered by Gemini 2.5 Flash for quick responses
+- 🌐 **Multi-Language Support** – Audit results translated to Japanese, Chinese, Korean, Spanish, Vietnamese, and more
+- ⚡ **Fast Feedback** – Powered by Anthropic Sonnet 4 for quick responses
 - 🛡️ **Secure** – API key stored server-side; no credentials in frontend
 
 ## Tech Stack
 
 - **Frontend:** React + TypeScript (Chrome Extension)
 - **Backend:** FastAPI (Python)
-- **AI:** Google Gemini 2.5 Flash
+- **AI:** Anthropic Sonnet 4
 - **Build:** Vite, npm
 
 ## Prerequisites
 
 - **Node.js** 18+ (for frontend)
 - **Python** 3.10+ (for backend)
-- **Google Gemini API Key** – [Get one free](https://aistudio.google.com/app/apikey)
+- **Anthropic Claude API Key** – [Get one free](https://aistudio.google.com/app/apikey)
 - Chrome browser
 
 ## Why CookieEater matters?
@@ -67,8 +67,8 @@ pip install -r requirements.txt
 
 # Create .env file
 cp .env.example .env
-# Edit .env and add your Gemini API key:
-# GEMINI_API_KEY=your_key_here
+# Edit .env and add your Anthropic API key:
+# ANTHROPIC_API_KEY=your_key_here
 ```
 
 ### 3. Frontend Setup
@@ -124,7 +124,7 @@ Results include:
 Create a `.env` file in the `backend/` directory:
 
 ```
-GEMINI_API_KEY=your_gemini_api_key_here
+ANTHROPIC_API_KEY=your_anthropic_api_key_here
 ```
 
 **Never commit `.env` to version control!**
@@ -135,7 +135,7 @@ GEMINI_API_KEY=your_gemini_api_key_here
 extension-final/
 ├── backend/
 │   ├── main.py              # FastAPI app & /analyze endpoint
-│   ├── translator.py        # Translation logic using Gemini
+│   ├── translator.py        # Translation logic using Sonnet 4.0
 │   ├── requirements.txt      # Python dependencies
 │   └── .env.example          # Template for environment variables
 └── frontend/
@@ -197,7 +197,7 @@ Translate audit results to another language.
 
 ### Backend won't start
 
-- Ensure `.env` exists with your Gemini API key
+- Ensure `.env` exists with your Anthropic API key
 - Check Python version: `python --version` (must be 3.10+)
 - Reinstall deps: `pip install --upgrade -r requirements.txt`
 
@@ -211,7 +211,7 @@ Translate audit results to another language.
 
 - Confirm backend is running on `localhost:8000`
 - Check backend logs for error messages
-- Verify `.env` has a valid Gemini API key
+- Verify `.env` has a valid Anthropic API key
 
 ## Contributing
 
